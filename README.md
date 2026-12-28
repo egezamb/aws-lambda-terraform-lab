@@ -65,7 +65,7 @@ The lab teaches Lambda concepts. Doing it in Terraform teaches the same concepts
 |------------|------------------|
 | Copy-paste Python code into the web editor | Source in [`lambda/*/lambda_function.py`](./lambda) under version control |
 | Hard-code region and instance ID in the function | Environment variables wired by Terraform — function is re-deployable to any region |
-| Click through EventBridge wizard | Declarative [`aws_scheduler_schedule`](./eventbridge.tf) with explicit IAM permission |
+| Click through EventBridge wizard | Declarative [`aws_scheduler_schedule`](./eventbridge.tf) that names the role it invokes the Lambda with |
 | Manually deploy REST API after each change | `terraform apply` redeploys when integration changes |
 | 30 min of clicks; impossible to reproduce | `terraform apply` ≈ 90 seconds; reproducible on demand |
 | Tear-down: 15 clicks across 5 services | `terraform destroy` ≈ 60 seconds |

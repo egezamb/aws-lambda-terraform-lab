@@ -125,7 +125,7 @@ run "lambda_permissions_are_scoped_to_their_source" {
       aws_lambda_permission.allow_scheduler.principal == "scheduler.amazonaws.com" &&
       aws_lambda_permission.allow_scheduler.source_arn == aws_scheduler_schedule.stop_ec2.arn
     )
-    error_message = "Only this schedule may invoke the stopper."
+    error_message = "The scheduler.amazonaws.com statement must name this schedule only."
   }
   assert {
     condition     = aws_lambda_permission.allow_http_api.source_arn == "${aws_apigatewayv2_api.greeter_http.execution_arn}/*/*"
