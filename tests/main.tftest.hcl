@@ -381,3 +381,24 @@ run "the_stopper_targets_the_providers_region" {
     error_message = "TARGET_REGION must be the provider's region."
   }
 }
+
+run "the_sample_commands_survive_quotes_and_spaces_in_a_name" {
+  command = apply
+
+  variables {
+    your_name = "O'Reilly Jr"
+  }
+
+  assert {
+    condition     = output.sample_curl_function_url == "curl -H 'content-type: application/json' -d '{\"name\":\"O'\\''Reilly Jr\"}' ${aws_lambda_function_url.greeter.function_url}"
+    error_message = "The Function URL command must send valid JSON when pasted into a shell."
+  }
+  assert {
+    condition     = output.sample_curl_http_api == "curl -H 'content-type: application/json' -d '{\"name\":\"O'\\''Reilly Jr\"}' ${aws_apigatewayv2_api.greeter_http.api_endpoint}/greet"
+    error_message = "The HTTP API command must send valid JSON when pasted into a shell."
+  }
+  assert {
+    condition     = output.sample_curl_rest_api == "curl '${aws_api_gateway_stage.greeter_rest_default.invoke_url}/myFun2?name=O%27Reilly%20Jr'"
+    error_message = "The REST API command must URL-encode the name."
+  }
+}
