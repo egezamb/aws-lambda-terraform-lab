@@ -3,6 +3,25 @@
 # "apply" here only applies to the mock, so computed values (ARNs, IDs) are known and can be
 # compared. The archive provider is real: it zips lambda/ locally.
 
+# terraform test also reads your terraform.tfvars, so without this block a filled-in one fails the
+# tests of the defaults. null means the default in variables.tf, not a copy of it, so the tests still
+# see a change there. tests/test_defaults.py checks that every input is listed.
+variables {
+  aws_region                = null
+  project_name              = null
+  lab_role_name             = null
+  schedule_rate             = null
+  instance_type             = null
+  lambda_runtime            = null
+  log_retention_days        = null
+  your_name                 = null
+  api_rate_limit            = null
+  greeter_max_concurrency   = null
+  api_burst_limit           = null
+  schedule_enabled          = null
+  schedule_delivery_retries = null
+}
+
 mock_provider "aws" {
   mock_data "aws_region" {
     defaults = {
