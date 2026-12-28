@@ -86,8 +86,10 @@ resource "aws_api_gateway_method" "greeter_rest_get" {
   http_method   = "GET"
   authorization = "NONE"
 
+  # Optional: API Gateway only enforces "required" through a request validator, and the greeter
+  # answers "Hello unknown!" without a name.
   request_parameters = {
-    "method.request.querystring.name" = true
+    "method.request.querystring.name" = false
   }
 }
 
@@ -133,6 +135,37 @@ resource "aws_api_gateway_integration_response" "greeter_rest_get_200" {
   depends_on = [aws_api_gateway_integration.greeter_rest_get]
 }
 
+resource "aws_api_gateway_method_response" "greeter_rest_get_500" {
+  rest_api_id = aws_api_gateway_rest_api.greeter_rest.id
+  resource_id = aws_api_gateway_resource.greeter_rest_path.id
+  http_method = aws_api_gateway_method.greeter_rest_get.http_method
+  status_code = "500"
+
+  response_models = {
+    "application/json" = "Error"
+  }
+}
+
+# This is not a proxy integration, so without this mapping a crashed or timed-out Lambda is a 200 OK.
+# https://docs.aws.amazon.com/apigateway/latest/developerguide/handle-errors-in-lambda-integration.html
+resource "aws_api_gateway_integration_response" "greeter_rest_get_500" {
+  rest_api_id = aws_api_gateway_rest_api.greeter_rest.id
+  resource_id = aws_api_gateway_resource.greeter_rest_path.id
+  http_method = aws_api_gateway_method.greeter_rest_get.http_method
+  status_code = aws_api_gateway_method_response.greeter_rest_get_500.status_code
+
+  # Matched against the Lambda's errorMessage, which only a failed run has. "." does not match a
+  # newline, hence the alternative.
+  selection_pattern = "(\\n|.)+"
+
+  # A fixed message: the Lambda's own error and stack trace stay in its log group.
+  response_templates = {
+    "application/json" = jsonencode({ message = "Internal server error" })
+  }
+
+  depends_on = [aws_api_gateway_integration.greeter_rest_get]
+}
+
 resource "aws_api_gateway_deployment" "greeter_rest" {
   rest_api_id = aws_api_gateway_rest_api.greeter_rest.id
 
@@ -144,6 +177,8 @@ resource "aws_api_gateway_deployment" "greeter_rest" {
       aws_api_gateway_integration.greeter_rest_get,
       aws_api_gateway_method_response.greeter_rest_get_200,
       aws_api_gateway_integration_response.greeter_rest_get_200,
+      aws_api_gateway_method_response.greeter_rest_get_500,
+      aws_api_gateway_integration_response.greeter_rest_get_500,
     ]))
   }
 

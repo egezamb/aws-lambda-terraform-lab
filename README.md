@@ -311,6 +311,8 @@ To pause automatic EC2 stops during a lab session, set `schedule_enabled = false
 
 `log_retention_days` must be a CloudWatch-supported retention period, such as 7, 14, 30 or 90. The default is 7; 0 explicitly disables expiration and can increase storage costs.
 
+The REST API answers `500` with `{"message":"Internal server error"}` when the greeter fails or times out; the details are in its log group. It uses a non-proxy integration, which returns a failed Lambda run as `200 OK` unless an integration response maps the error. `name` is optional there, as in the other two entry points: without it the answer is `Hello unknown!`.
+
 REST deployment fingerprints include the method, integration and response configuration. Changing a mapping template therefore creates a new deployment even when resource IDs stay the same. Review the deployment replacement in `terraform plan` before applying.
 
 ## Author
