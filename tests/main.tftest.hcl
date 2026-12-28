@@ -454,3 +454,12 @@ run "the_rest_api_does_not_claim_to_require_a_name" {
     error_message = "Without a request validator, API Gateway does not enforce a required parameter."
   }
 }
+
+run "the_zips_do_not_depend_on_the_umask" {
+  command = plan
+
+  assert {
+    condition     = data.archive_file.ec2_stopper_zip.output_file_mode == "0644" && data.archive_file.greeter_zip.output_file_mode == "0644"
+    error_message = "Both zips must store mode 0644, whatever mode the checked-out file has."
+  }
+}

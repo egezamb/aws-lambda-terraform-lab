@@ -6,6 +6,10 @@ data "archive_file" "ec2_stopper_zip" {
   type        = "zip"
   source_file = "${path.module}/lambda/ec2_stopper/lambda_function.py"
   output_path = "${path.module}/lambda/ec2_stopper/lambda_function.zip"
+
+  # Not the mode of the checked-out file, which follows the umask: under 077 Lambda may be unable
+  # to read the code, and the hash, so the plan, differs between machines.
+  output_file_mode = "0644"
 }
 
 resource "aws_lambda_function" "ec2_stopper" {
