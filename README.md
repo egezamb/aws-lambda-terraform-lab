@@ -112,13 +112,17 @@ When `apply` finishes you will see outputs like:
 greeter_function_url        = "https://abc123.lambda-url.us-east-1.on.aws/"
 greeter_http_api_endpoint   = "https://xyz.execute-api.us-east-1.amazonaws.com/greet"
 greeter_rest_api_endpoint   = "https://qwe.execute-api.us-east-1.amazonaws.com/default/myFun2"
-
-sample_curl_function_url    = "curl -H 'content-type: application/json' -d '{\"name\":\"Ege\"}' https://abc123.lambda-url.us-east-1.on.aws/"
-sample_curl_http_api        = "curl -H 'content-type: application/json' -d '{\"name\":\"Ege\"}' https://xyz.execute-api.us-east-1.amazonaws.com/greet"
-sample_curl_rest_api        = "curl 'https://qwe.execute-api.us-east-1.amazonaws.com/default/myFun2?name=Ege'"
 ```
 
-Copy any `sample_curl_*` line and paste it into a terminal — you should see `Hello Ege!`.
+Print a sample command with `-raw`, then paste it into a terminal. You should see `Hello Ege!`:
+
+```bash
+terraform output -raw sample_curl_function_url
+terraform output -raw sample_curl_http_api
+terraform output -raw sample_curl_rest_api
+```
+
+`apply` also lists them, but with every quote escaped as `\"`. Pasted like that, the shell sends the backslashes too, the body is not valid JSON, and the answer is `Hello unknown!`.
 
 ### Verify Exercise 1 (EC2 stopper)
 
@@ -146,7 +150,7 @@ Every request to the HTTP API leaves one JSON line (caller IP, route, status, la
 aws logs tail $(terraform output -raw http_api_access_log_group) --follow
 ```
 
-Run one of the `sample_curl_http_api` commands in another terminal and its line appears within seconds.
+Run the `sample_curl_http_api` command in another terminal and its line appears within seconds.
 
 ### Tear down
 

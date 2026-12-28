@@ -38,19 +38,26 @@ output "greeter_rest_api_endpoint" {
   value       = "${aws_api_gateway_stage.greeter_rest_default.invoke_url}/myFun2"
 }
 
+# var.your_name as the sample commands need it: a JSON body inside a single-quoted shell string, and
+# a query-string value. A plain "O'Reilly" would end the quoted string early.
+locals {
+  sample_body  = replace(jsonencode({ name = var.your_name }), "'", "'\\''")
+  sample_query = replace(urlencode(var.your_name), "+", "%20")
+}
+
 output "sample_curl_function_url" {
-  description = "Copy-paste curl command to invoke the Function URL"
-  value       = "curl -H 'content-type: application/json' -d '{\"name\":\"${var.your_name}\"}' ${aws_lambda_function_url.greeter.function_url}"
+  description = "curl command for the Function URL. Print it with: terraform output -raw sample_curl_function_url"
+  value       = "curl -H 'content-type: application/json' -d '${local.sample_body}' ${aws_lambda_function_url.greeter.function_url}"
 }
 
 output "sample_curl_http_api" {
-  description = "Copy-paste curl command to invoke the HTTP API"
-  value       = "curl -H 'content-type: application/json' -d '{\"name\":\"${var.your_name}\"}' ${aws_apigatewayv2_api.greeter_http.api_endpoint}/greet"
+  description = "curl command for the HTTP API. Print it with: terraform output -raw sample_curl_http_api"
+  value       = "curl -H 'content-type: application/json' -d '${local.sample_body}' ${aws_apigatewayv2_api.greeter_http.api_endpoint}/greet"
 }
 
 output "sample_curl_rest_api" {
-  description = "Copy-paste curl command to invoke the REST API"
-  value       = "curl '${aws_api_gateway_stage.greeter_rest_default.invoke_url}/myFun2?name=${var.your_name}'"
+  description = "curl command for the REST API. Print it with: terraform output -raw sample_curl_rest_api"
+  value       = "curl '${aws_api_gateway_stage.greeter_rest_default.invoke_url}/myFun2?name=${local.sample_query}'"
 }
 
 output "http_api_access_log_group" {
