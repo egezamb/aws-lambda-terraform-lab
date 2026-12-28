@@ -104,6 +104,10 @@ run "the_schedule_invokes_the_stopper_without_retries" {
     error_message = "The schedule must invoke the stopper."
   }
   assert {
+    condition     = aws_scheduler_schedule.stop_ec2.target[0].role_arn == data.aws_iam_role.lab_role.arn
+    error_message = "Scheduler invokes the stopper as this role, so it must be the lab's role."
+  }
+  assert {
     condition     = aws_scheduler_schedule.stop_ec2.target[0].retry_policy[0].maximum_retry_attempts == 0
     error_message = "A missed run is not retried; the next one comes in schedule_rate anyway."
   }
@@ -139,16 +143,18 @@ run "the_public_function_url_has_both_statements_it_needs" {
   assert {
     condition = (
       aws_lambda_permission.allow_function_url.action == "lambda:InvokeFunctionUrl" &&
-      aws_lambda_permission.allow_function_url.function_url_auth_type == "NONE"
+      aws_lambda_permission.allow_function_url.function_url_auth_type == "NONE" &&
+      aws_lambda_permission.allow_function_url.principal == "*"
     )
-    error_message = "The function URL needs lambda:InvokeFunctionUrl for auth type NONE."
+    error_message = "The function URL needs lambda:InvokeFunctionUrl for everyone, with auth type NONE."
   }
   assert {
     condition = (
       aws_lambda_permission.allow_function_url_invoke.action == "lambda:InvokeFunction" &&
-      aws_lambda_permission.allow_function_url_invoke.invoked_via_function_url
+      aws_lambda_permission.allow_function_url_invoke.invoked_via_function_url &&
+      aws_lambda_permission.allow_function_url_invoke.principal == "*"
     )
-    error_message = "New function URLs also need lambda:InvokeFunction, limited to calls through the URL."
+    error_message = "New function URLs also need lambda:InvokeFunction for everyone, limited to calls through the URL."
   }
 }
 
@@ -400,6 +406,33 @@ run "the_sample_commands_survive_quotes_and_spaces_in_a_name" {
   assert {
     condition     = output.sample_curl_rest_api == "curl '${aws_api_gateway_stage.greeter_rest_default.invoke_url}/myFun2?name=O%27Reilly%20Jr'"
     error_message = "The REST API command must URL-encode the name."
+  }
+}
+
+run "the_endpoint_outputs_match_the_routes" {
+  command = apply
+
+  assert {
+    condition     = aws_apigatewayv2_route.greeter_http_default.route_key == "POST /greet"
+    error_message = "The HTTP API must route POST /greet, which the README and the sample command use."
+  }
+  assert {
+    condition     = output.greeter_http_api_endpoint == "${aws_apigatewayv2_api.greeter_http.api_endpoint}/greet"
+    error_message = "The HTTP API output must end in the route's path."
+  }
+  assert {
+    condition     = output.greeter_rest_api_endpoint == "${aws_api_gateway_stage.greeter_rest_default.invoke_url}/${aws_api_gateway_resource.greeter_rest_path.path_part}"
+    error_message = "The REST API output must end in the resource's path."
+  }
+}
+
+run "the_rest_api_returns_only_the_greeting" {
+  command = plan
+
+  # The greeter answers {statusCode, headers, body}; a non-proxy integration would return all of it.
+  assert {
+    condition     = aws_api_gateway_integration_response.greeter_rest_get_200.response_templates["application/json"] == "$input.path('$.body')"
+    error_message = "The REST API must return the greeter's body, not its whole response object."
   }
 }
 
