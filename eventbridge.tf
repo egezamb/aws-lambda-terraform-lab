@@ -21,6 +21,10 @@ resource "aws_scheduler_schedule" "stop_ec2" {
   }
 }
 
+# Not what lets the schedule in: Scheduler invokes the stopper as the target's role_arn, and that
+# role's own policy allows it. Nor does it keep other callers out, since an identity policy with
+# lambda:InvokeFunction is enough within the account.
+# https://docs.aws.amazon.com/scheduler/latest/UserGuide/setting-up.html#setting-up-execution-role
 resource "aws_lambda_permission" "allow_scheduler" {
   statement_id  = "AllowEventBridgeSchedulerInvoke"
   action        = "lambda:InvokeFunction"
