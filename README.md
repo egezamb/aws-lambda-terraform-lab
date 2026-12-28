@@ -316,4 +316,4 @@ REST deployment fingerprints include the method, integration and response config
 
 ## License
 
-Educational work for WSB Merito Wrocław. Free to use, modify, and learn from. Attribution appreciated.
+MIT, see [LICENSE](./LICENSE). Made as educational work for WSB Merito Wrocław.
