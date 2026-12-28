@@ -402,3 +402,55 @@ run "the_sample_commands_survive_quotes_and_spaces_in_a_name" {
     error_message = "The REST API command must URL-encode the name."
   }
 }
+
+run "a_failed_greeter_is_a_500_on_the_rest_api" {
+  command = plan
+
+  assert {
+    condition = (
+      aws_api_gateway_method_response.greeter_rest_get_500.status_code == "500" &&
+      aws_api_gateway_integration_response.greeter_rest_get_500.status_code == "500"
+    )
+    error_message = "The REST method must declare and map a 500 response."
+  }
+  assert {
+    condition     = aws_api_gateway_integration_response.greeter_rest_get_500.selection_pattern == "(\\n|.)+"
+    error_message = "Every Lambda error message must select the 500 response, also one with a newline."
+  }
+  assert {
+    condition     = jsondecode(aws_api_gateway_integration_response.greeter_rest_get_500.response_templates["application/json"]) == { message = "Internal server error" }
+    error_message = "The 500 body must be a fixed message, not the Lambda's error or stack trace."
+  }
+  assert {
+    condition     = aws_api_gateway_integration_response.greeter_rest_get_200.selection_pattern == null
+    error_message = "200 must stay the default response, for runs without an error."
+  }
+}
+
+run "every_rest_api_change_makes_a_new_deployment" {
+  command = apply
+
+  # A REST API change is only live after a new deployment, which the trigger forces. If a resource
+  # is missing from the trigger, a change to it never reaches the stage.
+  assert {
+    condition = aws_api_gateway_deployment.greeter_rest.triggers["redeployment"] == sha1(jsonencode([
+      aws_api_gateway_resource.greeter_rest_path,
+      aws_api_gateway_method.greeter_rest_get,
+      aws_api_gateway_integration.greeter_rest_get,
+      aws_api_gateway_method_response.greeter_rest_get_200,
+      aws_api_gateway_integration_response.greeter_rest_get_200,
+      aws_api_gateway_method_response.greeter_rest_get_500,
+      aws_api_gateway_integration_response.greeter_rest_get_500,
+    ]))
+    error_message = "The deployment trigger must cover the method, the integration and both responses."
+  }
+}
+
+run "the_rest_api_does_not_claim_to_require_a_name" {
+  command = plan
+
+  assert {
+    condition     = aws_api_gateway_method.greeter_rest_get.request_parameters["method.request.querystring.name"] == false
+    error_message = "Without a request validator, API Gateway does not enforce a required parameter."
+  }
+}
