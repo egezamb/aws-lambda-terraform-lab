@@ -259,6 +259,7 @@ aws-lambda-terraform-lab/
 │   └── greeter/lambda_function.py
 ├── tests/test_greeter.py             # pytest for the greeter
 ├── tests/test_ec2_stopper.py         # pytest for the stopper, with a fake EC2 client
+├── tests/test_defaults.py            # keeps your terraform.tfvars out of the Terraform tests
 ├── tests/main.tftest.hcl             # terraform test with a mocked AWS provider
 ├── Makefile                          # make check / lint / security: the CI checks, locally
 ├── .tflint.hcl                       # tflint rules: Terraform recommended + AWS ruleset

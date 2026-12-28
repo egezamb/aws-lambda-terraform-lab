@@ -2,6 +2,7 @@ variable "aws_region" {
   description = "AWS region to deploy lab resources"
   type        = string
   default     = "us-east-1"
+  nullable    = false
 }
 
 variable "project_name" {
@@ -19,12 +20,14 @@ variable "lab_role_name" {
   description = "Name of the pre-existing AWS Learner Lab role. Production rebuild would create dedicated roles per Lambda."
   type        = string
   default     = "LabRole"
+  nullable    = false
 }
 
 variable "schedule_rate" {
   description = "EventBridge Scheduler expression: rate(...), cron(...) or at(...). The lab spec is every 2 minutes."
   type        = string
   default     = "rate(2 minutes)"
+  nullable    = false
 
   # The provider passes any string through, so a typo would only fail at apply.
   validation {
@@ -40,12 +43,14 @@ variable "instance_type" {
   description = "EC2 instance type for the test instance"
   type        = string
   default     = "t3.micro"
+  nullable    = false
 }
 
 variable "lambda_runtime" {
   description = "Python runtime version for Lambda functions"
   type        = string
   default     = "python3.12"
+  nullable    = false
 
   # The code is Python, but the provider accepts any Lambda runtime, such as nodejs20.x.
   validation {
@@ -69,12 +74,14 @@ variable "your_name" {
   description = "Your first name for the greeter test event (used in outputs as sample curl command)"
   type        = string
   default     = "Ege"
+  nullable    = false
 }
 
 variable "api_rate_limit" {
   description = "Steady requests per second each API Gateway stage (HTTP and REST) accepts before answering 429."
   type        = number
   default     = 5
+  nullable    = false
 
   validation {
     condition     = var.api_rate_limit > 0
@@ -86,6 +93,7 @@ variable "greeter_max_concurrency" {
   description = "Reserved concurrency for the greeter: the most invocations it runs at once, through the Function URL and both APIs together. -1 (default) reserves none. The Function URL has no throttle of its own, so this is its only cap. AWS keeps 10 of an account's concurrency unreserved, so on an account with a low total limit a reservation can fail."
   type        = number
   default     = -1
+  nullable    = false
 
   validation {
     condition     = var.greeter_max_concurrency == -1 || (var.greeter_max_concurrency >= 1 && floor(var.greeter_max_concurrency) == var.greeter_max_concurrency)
@@ -97,6 +105,7 @@ variable "api_burst_limit" {
   description = "Requests each API Gateway stage accepts at once above the steady rate."
   type        = number
   default     = 10
+  nullable    = false
 
   validation {
     condition     = var.api_burst_limit >= 1 && floor(var.api_burst_limit) == var.api_burst_limit
