@@ -166,20 +166,7 @@ Always destroy at the end of your Learner Lab session — sessions are short and
 
 The lab gradually evolves the greeter Lambda to accept three different invocation patterns. Instead of editing the code three times, this Terraform deploys a single version that handles all three safely:
 
-```python
-def _extract_name(event):
-    if not isinstance(event, dict):
-        return "unknown"
-    if "name" in event:
-        return _clean(event["name"])                  # direct test event
-
-    body = event.get("body")
-    if not body:
-        return "unknown"
-
-    parsed = json.loads(body) if isinstance(body, str) else body
-    return _clean(parsed.get("name"))                 # Function URL / HTTP / REST
-```
+`_extract_name` in [`lambda/greeter/lambda_function.py`](./lambda/greeter/lambda_function.py) takes the first of these that is present: a top-level `name` (direct test event, or the REST API's mapping template), the query-string `name`, then the `name` in a JSON body (Function URL and HTTP API). A body that is not valid JSON gives `Hello unknown!`, not an error.
 
 `_clean` accepts only a non-empty string and cuts it to 64 characters, so a caller cannot make the function echo or log a huge value. The function logs the invocation shape and the name's length, never the event itself: HTTP events carry the caller's IP address and headers. `tests/test_greeter.py` covers the three shapes and bad input, and runs in CI. `tests/test_ec2_stopper.py` runs the stopper against a fake EC2 client, so neither boto3 nor an AWS account is needed: it checks the region and instance IDs come from the environment, that an empty list makes no API call, and that the summary is logged as one JSON line. Run both with `python -m pytest tests`.
 
